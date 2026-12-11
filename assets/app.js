@@ -236,7 +236,7 @@
         </section>
         <div class="note warn"><b>Ескерту.</b> Бұл сайт тек оқу мақсатында жасалған, коммерциялық мақсатта пайдаланылмайды. Сайтты немесе оның материалдарын кез келген түрде пайдалану автормен келісіліп, тек оның рұқсатымен жүзеге асырылуы тиіс.</div>
         <p class="muted" style="font-size:14px;margin:14px 2px 0">Оқулық авторлары: ${esc(B.authors.join(', '))}.</p>
-        <div class="contact" lang="en" translate="no"><span class="mails"><a href="mailto:sheinorshin&#64;gmail.com">sheinorshin&#64;gmail.com</a><a href="mailto:givencursemail&#64;gmail.com">givencursemail&#64;gmail.com</a></span><span>Contact for permission to use, copyright, or any communication purposes</span></div></div>`);
+        <div class="contact" lang="en" translate="no"><div class="mails"><div><a href="mailto:sheinorshin&#64;gmail.com">sheinorshin&#64;gmail.com</a></div><div><a href="mailto:givencursemail&#64;gmail.com">givencursemail&#64;gmail.com</a></div></div><p>Contact for permission to use, copyright, or any communication purposes</p></div></div>`);
   }
   function closeModal(silent) {
     const m = $('.modal'); if (!m) return;
