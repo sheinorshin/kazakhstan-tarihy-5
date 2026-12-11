@@ -176,9 +176,9 @@
   function personsPage() {
     return `<div class="page">${band('saka', 'Сақ дәуірінің жартас суреттері')}<div class="wrap"><div class="t-head read"><div class="t-card rise">
       <span class="eyebrow">Тұлғалар</span><h1>Оқулықтағы тұлғалар</h1><p class="muted">Барлық ${PS.length} тұлға туған жылы бойынша, ең көнеден бастап реттелген. Тұлғаны басып, өмір сүрген жылдарын, қайдан шыққанын, не істегенін, туыстарын және қай тақырыптарда аталатынын көріңіз.</p></div></div>
-      <div class="read"><div class="filters">
+      <div class="read"><div class="pbar"><div class="filters">
         <label class="search">${ICON.search}<input id="psearch" type="search" placeholder="Тұлғаны іздеу..." value="${esc(pFilter.q)}" aria-label="Тұлғаны іздеу"></label>
-      </div><div class="filters" role="group" aria-label="Санат">${[['all', ['Барлығы']]].concat(Object.entries(CATS)).map(([k, v]) => `<button class="chip ${pFilter.cat === k ? 'on' : ''}" data-pcat="${k}">${esc(v[0])}</button>`).join('')}</div>
+      </div><div class="filters" role="group" aria-label="Санат">${[['all', ['Барлығы']]].concat(Object.entries(CATS)).map(([k, v]) => `<button class="chip ${pFilter.cat === k ? 'on' : ''}" data-pcat="${k}">${esc(v[0])}</button>`).join('')}</div></div>
       <div id="plist">${personsList()}</div></div></div></div>`;
   }
 
@@ -225,7 +225,7 @@
     const still = document.body.classList.contains('still');
     openModal(`<div class="sheet-top" style="grid-template-columns:1fr"><div><span class="eyebrow">Мәзір</span><h2 id="mtitle">Тағы</h2></div></div>
       <div class="sheet-body"><div class="more-grid">
-        <a href="#timeline">${window.figure('deer')}Уақыт өзені</a><a href="#map">${window.figure('camel')}Карта</a><a href="#glossary">${window.figure('yurt')}Сөздік</a></div>
+        <a href="#home">${window.figure('horse')}Басты бет</a><a href="#glossary">${window.figure('yurt')}Сөздік</a><a href="#game">${window.figure('ibex')}Сайыс</a></div>
         <button class="more-row" role="switch" aria-checked="${isDark()}" data-toggle="theme"><span>Қараңғы түс</span><span class="sw"></span></button>
         <button class="more-row" role="switch" aria-checked="${!still}" data-toggle="motion"><span>Анимация</span><span class="sw"></span></button>
         <section class="about" aria-labelledby="about-h">
@@ -239,7 +239,13 @@
         <div class="sh-sig" lang="en" translate="no"><span class="sh-sig__by">Crafted by <b>Claude Opus 5.5</b> (UltraCode)</span><span class="sh-sig__name">sheinorshin</span><a class="sh-sig__mail" href="mailto:sheinorshin&#64;gmail.com">sheinorshin&#64;gmail.com</a></div></div>`);
   }
   function closeModal(silent) {
-    const m = $('.modal'); if (!m) return; m.remove(); document.body.style.overflow = ''; document.body.classList.remove('modal-open');
+    const m = $('.modal'); if (!m) return;
+    if (!silent && !m.classList.contains('closing') && !matchMedia('(prefers-reduced-motion: reduce)').matches && !document.body.classList.contains('still')) {
+      m.classList.add('closing'); setTimeout(() => { if (m.isConnected) { m.remove(); if (!$('.modal')) { document.body.style.overflow = ''; document.body.classList.remove('modal-open'); } } }, 230);
+      if (lastFocus && lastFocus.focus) try { lastFocus.focus({ preventScroll: true }); } catch (e) { /* */ }
+      return;
+    }
+    m.remove(); document.body.style.overflow = ''; document.body.classList.remove('modal-open');
     if (!silent && lastFocus && lastFocus.focus) try { lastFocus.focus(); } catch (e) { /* */ }
   }
 
@@ -248,19 +254,20 @@
   function timelinePage() {
     const E = window.ERAS;
     const evs = tlTab === 'ancient'
-      ? E.map((era, ei) => { const list = window.EVENTS.filter(e => e[3] === ei); return list.length ? `<div class="era-h"><span style="background:${era[3]}">${esc(era[0])}</span></div>` + list.map((e, i) => `<a class="ev" href="#t-${e[2]}" style="--ec:${era[3]};animation-delay:${i * 40}ms"><span><span class="when">${esc(e[0])}</span><span class="what">${esc(e[1])}</span></span><span class="go">${esc(tLabel(e[2]))} →</span></a>`).join('') : ''; }).join('')
-      : window.DISCOVERIES.map((e, i) => `<a class="ev" href="#t-${e[2]}" style="--ec:var(--turq);animation-delay:${i * 50}ms"><span><span class="when">${esc(e[0])}</span><span class="what">${esc(e[1])}</span></span><span class="go">${esc(tLabel(e[2]))} →</span></a>`).join('');
+      ? E.map((era, ei) => { const list = window.EVENTS.filter(e => e[3] === ei); return list.length ? `<section class="erag"><div class="era-h"><span style="background:${era[3]}">${esc(era[0])}</span></div>` + list.map((e, i) => `<a class="ev rv" href="#t-${e[2]}" style="--ec:${era[3]};animation-delay:${Math.min(i, 8) * 40}ms"><span><span class="when">${esc(e[0])}</span><span class="what">${esc(e[1])}</span></span><span class="go">${esc(tLabel(e[2]))} →</span></a>`).join('') + '</section>' : ''; }).join('')
+      : window.DISCOVERIES.map((e, i) => `<a class="ev rv" href="#t-${e[2]}" style="--ec:var(--turq);animation-delay:${Math.min(i, 8) * 50}ms"><span><span class="when">${esc(e[0])}</span><span class="what">${esc(e[1])}</span></span><span class="go">${esc(tLabel(e[2]))} →</span></a>`).join('');
     return `<div class="page">${band('stone', 'Тас дәуірінің аңшылары')}<div class="wrap"><div class="t-head read"><div class="t-card rise">
       <span class="eyebrow">Ерекше бөлім</span><h1>Уақыт өзені</h1><p class="muted">1 миллион жыл бұрынғы алғашқы адамдардан Аттилаға дейін. Оқиғаны басып, тақырыпты ашыңыз. «Ғалымдардың ашулары» бөлімінде ескерткіштердің қашан табылғаны көрсетілген.</p></div></div>
       <div class="read"><div class="eras">${E.map((e, i) => `<a class="era" href="#t-${e[2]}" style="background:${e[3]};animation-delay:${i * 60}ms" title="${esc(e[4])}"><b>${esc(e[0])}</b><small>${esc(e[1])}</small></a>`).join('')}</div>
       <div class="tabs" role="tablist"><button class="tab ${tlTab === 'ancient' ? 'on' : ''}" data-tl="ancient" role="tab">Ежелгі дәуір оқиғалары</button><button class="tab ${tlTab === 'disc' ? 'on' : ''}" data-tl="disc" role="tab">Ғалымдардың ашулары</button></div>
-      <div class="tl">${evs}</div></div></div></div>`;
+      <div class="tl"><i class="tl-fill" aria-hidden="true"></i>${evs}</div></div></div></div>`;
   }
 
   /* ---------- Карта ---------- */
   const MS = 25.5, proj = (lon, lat) => [((lon - 45.6) * 0.68 * MS), ((56.2 - lat) * MS)];
   const TYPES = { s: ['Тас дәуірі тұрағы', '#8C6B4F'], b: ['Мыс-тас пен қола дәуірі', '#C08A2E'], k: ['Қорған, оба', '#C2492E'], a: ['Жартас суреттері', '#2F8F86'], c: ['Қала, қамал', '#4C6FB0'], r: ['Тайпалар аймағы', '#7C8B3A'] };
-  let mapType = 'all', mapSel = null;
+  let mapType = 'all', mapSel = null, mapZoom = 1;
+  const MAPZ = ['0px', '660px', '1000px'];
   const pts = arr => arr.map(([lo, la]) => proj(lo, la).map(v => v.toFixed(1)).join(',')).join(' ');
   const LAKES = [[48.6, 42.6, 'Каспий'], [59.2, 45.3, 'Арал'], [76.2, 45.75, 'Балқаш']];
   const ANGLES = [0, 180, -35, 35, 145, -145, -90, 90, -60, 60, -120, 120];
@@ -346,13 +353,13 @@
   function mapCard() {
     const s = SITEMAP[mapSel]; if (!s) return `<div class="mapcard"><h3>Ескерткішті таңдаңыз</h3><p class="muted" style="margin:6px 0 0">Картадағы нүктені басыңыз. Әр ескерткіш оқулықтағы тақырыпқа сілтейді.</p></div>`;
     const t = TMAP[s[4]];
-    return `<div class="mapcard"><span class="eyebrow" style="color:${TYPES[s[6]][1]}">${esc(TYPES[s[6]][0])}</span><h3>${esc(s[1])}</h3><p style="margin:6px 0 12px">${esc(s[5])}</p>${t ? `<a class="btn" href="#t-${t.id}">${esc(tLabel(t.id))} · ${esc(t.t)} →</a>` : ''}</div>`;
+    return `<div class="mapcard sel"><span class="eyebrow" style="color:${TYPES[s[6]][1]}">${esc(TYPES[s[6]][0])}</span><h3>${esc(s[1])}</h3><p style="margin:6px 0 12px">${esc(s[5])}</p>${t ? `<a class="btn" href="#t-${t.id}">${esc(tLabel(t.id))} · ${esc(t.t)} →</a>` : ''}</div>`;
   }
   function mapPage() {
     return `<div class="page">${band('silk', 'Жібек жолындағы керуен')}<div class="wrap"><div class="t-head read"><div class="t-card rise">
       <span class="eyebrow">Ерекше бөлім</span><h1>Тарихи карта</h1><p class="muted">Оқулықтағы ${window.SITES.length} ескерткіш пен тайпа мекені. Нүктені басып, қай тақырыпқа жататынын көріңіз.</p></div></div>
       <div class="legend">${[['all', ['Барлығы', 'var(--ink)']]].concat(Object.entries(TYPES)).map(([k, v]) => `<button class="chip ${mapType === k ? 'on' : ''}" data-mtype="${k}"><i style="background:${v[1]}"></i>${esc(v[0])}</button>`).join('')}</div>
-      <div class="mapbox" id="mapbox">${mapSvg()}</div>
+      <div class="mapwrap"><div class="mapbox" id="mapbox" style="--mapw:${MAPZ[mapZoom]}">${mapSvg()}</div><div class="mapzoom"><button class="ib" data-zoom="1" aria-label="Үлкейту">+</button><button class="ib" data-zoom="-1" aria-label="Кішірейту">−</button></div></div>
       <p class="map-hint swipe">← Картаны саусақпен жылжытыңыз →</p>
       <p class="map-hint">Сызба карта: шекаралар мен орындар шамамен көрсетілген. Арқайым мен Қызыл Аңғар (Чигу) қазіргі Қазақстаннан тыс жерде.</p>
       <div id="mapcard">${mapCard()}</div>
@@ -372,8 +379,8 @@
     const have = new Set(Object.values(GL).map(g => g.term[0].toUpperCase()));
     return `<div class="page">${band('nomads', 'Көшпелілер ауылы')}<div class="wrap"><div class="t-head read"><div class="t-card rise">
       <span class="eyebrow">Анықтама</span><h1>Сөздік</h1><p class="muted">Оқулықтағы ${window.GLOSSARY.length} терминнің қысқаша түсіндірмесі. Тақырып нөмірін басып, сөз кездесетін сабаққа өтіңіз.</p></div></div>
-      <div class="filters"><label class="search">${ICON.search}<input id="gsearch" type="search" placeholder="Терминді іздеу..." value="${esc(gq)}" aria-label="Терминді іздеу"></label></div>
-      <div class="abc"><button class="${gl ? '' : 'on'}" data-abc="">∗</button>${KZ_ABC.split('').filter(ch => have.has(ch)).map(ch => `<button class="${gl === ch ? 'on' : ''}" data-abc="${ch}">${ch}</button>`).join('')}</div>
+      <div class="pbar"><div class="filters"><label class="search">${ICON.search}<input id="gsearch" type="search" placeholder="Терминді іздеу..." value="${esc(gq)}" aria-label="Терминді іздеу"></label></div>
+      <div class="abc"><button class="${gl ? '' : 'on'}" data-abc="">∗</button>${KZ_ABC.split('').filter(ch => have.has(ch)).map(ch => `<button class="${gl === ch ? 'on' : ''}" data-abc="${ch}">${ch}</button>`).join('')}</div></div>
       <div class="gl-list" id="glist">${glossList()}</div></div></div>`;
   }
 
@@ -432,8 +439,23 @@
 
   /* ---------- Маршрут ---------- */
   const app = $('#app');
+  /* Беттер арасындағы бағыт (оңға/солға сырғу) және әр бөлімнің айналдыру орнын есте сақтау */
+  const NAVORD = ['home', 'topics', 'persons', 'timeline', 'map', 'glossary', 'game'];
+  const LISTS = ['home', 'topics', 'persons', 'timeline', 'map', 'glossary', 'game'];
+  const SCROLL = {};
+  let prevH = null, prevNav = null;
+  function depth(h) { return /^(t-|c-)/.test(h) ? 1 : 0; }
+  function moveInd() {
+    const ind = $('.tabbar .tab-ind'), on = $('.tabbar .on');
+    if (!ind) return;
+    if (!on) { ind.style.opacity = '0'; return; }
+    ind.style.width = on.offsetWidth + 'px';
+    ind.style.transform = `translateX(${on.offsetLeft}px)`; ind.style.opacity = '1';
+  }
+  window.addEventListener('resize', moveInd);
   function route() {
-    const h = decodeURIComponent((location.hash || '#home').slice(1));
+    const h = decodeURIComponent((location.hash || '#home').slice(1)) || 'home';
+    if (prevH != null) SCROLL[prevH] = scrollY;
     closeModal(true);
     let html, nav = 'home', after = null;
     if (!h || h === 'home') html = home();
@@ -448,13 +470,22 @@
     else if (h === 'glossary') { html = glossaryPage(); nav = 'glossary'; }
     else if (h === 'game') { html = gamePage(); nav = 'game'; }
     else html = notFound();
+    let dir = 'up';
+    if (prevH != null) {
+      const d0 = depth(prevH), d1 = depth(h);
+      if (d1 > d0) dir = 'fwd'; else if (d1 < d0) dir = 'back';
+      else if (nav !== prevNav) dir = NAVORD.indexOf(nav) >= NAVORD.indexOf(prevNav) ? 'fwd' : 'back';
+    }
+    app.dataset.dir = dir; prevH = h; prevNav = nav;
     app.innerHTML = html;
     $$('.links a').forEach(a => a.classList.toggle('on', a.dataset.nav === nav));
-    const tab = ['timeline', 'map', 'glossary'].includes(nav) ? 'more' : nav;
+    const tab = ['topics', 'persons', 'timeline', 'map'].includes(nav) ? nav : (nav === 'home' ? '' : 'more');
     $$('.tabbar [data-tab]').forEach(a => { a.classList.toggle('on', a.dataset.tab === tab); if (a.tagName === 'A') { if (a.dataset.tab === tab) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); } });
     $('.links').classList.remove('open');
     document.body.classList.remove('nav-hidden');
-    window.scrollTo(0, 0); lastY = 0;
+    const back = LISTS.includes(h) && SCROLL[h] ? SCROLL[h] : 0;
+    window.scrollTo({ top: back, left: 0, behavior: 'instant' }); lastY = back;
+    moveInd(); tlFill(); reveal(); parallax();
     document.title = (($('h1', app) || {}).textContent || B.title) + ' · Қазақстан тарихы, 5-сынып';
     observe(); countUp(); watchMotion();
     if (nav === 'map') { centerMap(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { const mb = $('#mapbox'); if (mb) { mb.innerHTML = mapSvg(); centerMap(); } }); }
@@ -474,6 +505,51 @@
     if (!cur.classList.contains('on')) { btns.forEach(b => b.classList.toggle('on', b === cur)); const strip = cur.parentNode; strip.scrollTo({ left: cur.offsetLeft - strip.clientWidth / 2 + cur.offsetWidth / 2, behavior: 'smooth' }); }
   }
   let lastY = 0;
+
+  /* ---------- Кинематографиялық әсерлер: кіріспе, айналдырғанда пайда болу, параллакс ---------- */
+  const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches || document.body.classList.contains('still');
+  const REV = '.pt, .ev, .term, .chap, .tile, .gcard, .pcard, .box, .fact, .scroll, .credit, .sec-h, .tlist li, .quiz, .pager, .mapbox';
+  let rio = null;
+  function reveal() {
+    if (rio) rio.disconnect();
+    if (calm() || !('IntersectionObserver' in window)) return;
+    let batch = [], raf = 0;
+    rio = new IntersectionObserver(es => {
+      es.forEach(e => { if (e.isIntersecting) { batch.push(e.target); rio.unobserve(e.target); } });
+      if (!raf) raf = requestAnimationFrame(() => { batch.forEach((el, i) => { el.style.setProperty('--rd', Math.min(i, 6) * 70 + 'ms'); el.classList.add('in'); }); batch = []; raf = 0; });
+    }, { rootMargin: '0px 0px -6% 0px' });
+    $$(REV, app).forEach(el => { if (el.getBoundingClientRect().top > innerHeight - 10 && !el.closest('.pbar, .modal')) { el.classList.add('await'); rio.observe(el); } });
+  }
+  function parallax() {
+    const b = $('.band', app); if (!b) return;
+    const sc = b.firstElementChild; if (!sc) return;
+    if (calm()) { sc.style.transform = ''; return; }
+    const y = scrollY; if (y > b.offsetHeight + 120) return;
+    sc.style.transform = `translate3d(0, ${(y * 0.38).toFixed(1)}px, 0) scale(${(1 + y * 0.0004).toFixed(4)})`;
+  }
+  /* Құпиясөзден кейін бір рет көрінетін кіріспе (басса, бірден өтеді) */
+  function intro() {
+    try { if (sessionStorage.getItem('kt5.intro')) return; sessionStorage.setItem('kt5.intro', '1'); } catch (e) { return; }
+    if (calm()) return;
+    const go = () => {
+      const o = document.createElement('div'); o.id = 'intro'; o.setAttribute('aria-hidden', 'true');
+      o.innerHTML = `<div class="in-wrap"><div class="in-logo">${window.LOGO}</div><div class="in-mask"><span class="in-t">${esc(B.title)}</span></div><div class="in-line"></div><div class="in-mask"><span class="in-s">5-сынып · ежелгі дәуір</span></div></div>`;
+      document.body.appendChild(o);
+      const end = () => { if (o.classList.contains('out')) return; route(); o.classList.add('out'); setTimeout(() => o.parentNode && o.parentNode.removeChild(o), 1000); };
+      o.addEventListener('click', end); setTimeout(end, 2300);
+    };
+    const de = document.documentElement;
+    if (de.classList.contains('kzg-locked')) { const m = new MutationObserver(() => { if (!de.classList.contains('kzg-locked')) { m.disconnect(); go(); } }); m.observe(de, { attributes: true, attributeFilter: ['class'] }); }
+    else go();
+  }
+  document.addEventListener('visibilitychange', () => document.documentElement.classList.toggle('tab-hidden', document.hidden));
+  /* Уақыт өзені: сызық саусақпен айналдырған сайын толып отырады (тек transform) */
+  function tlFill() {
+    const f = $('.tl-fill'); if (!f) return;
+    const r = f.parentNode.getBoundingClientRect(), mid = innerHeight * .6;
+    const k = r.height > 0 ? Math.max(0, Math.min(1, (mid - r.top) / r.height)) : 0;
+    f.style.transform = `scaleY(${k.toFixed(4)})`;
+  }
 
   /* Пайда болу әсері */
   let io = null;
@@ -505,16 +581,25 @@
 
   /* ---------- Оқиғалар ---------- */
   document.addEventListener('click', e => {
-    const el = e.target.closest('[data-person],[data-term],[data-close],[data-pcat],[data-tl],[data-mtype],[data-site],[data-abc],[data-game],[data-next],.opt,[data-retry],[data-jump],[data-toggle],[data-tab="more"]');
+    const el = e.target.closest('[data-zoom],[data-person],[data-term],[data-close],[data-pcat],[data-tl],[data-mtype],[data-site],[data-abc],[data-game],[data-next],.opt,[data-retry],[data-jump],[data-toggle],[data-tab="more"]');
     if (!el) return;
     if (el.matches('[data-close]')) return closeModal();
+    if (el.dataset.zoom) {
+      const mb = $('#mapbox'); if (!mb) return;
+      const cx = (mb.scrollLeft + mb.clientWidth / 2) / mb.scrollWidth;
+      mapZoom = Math.max(0, Math.min(MAPZ.length - 1, mapZoom + (+el.dataset.zoom)));
+      mb.style.setProperty('--mapw', MAPZ[mapZoom]);
+      mb.scrollLeft = Math.max(0, cx * mb.scrollWidth - mb.clientWidth / 2);
+      $$('[data-zoom]').forEach(b => { b.disabled = (+b.dataset.zoom > 0 ? mapZoom === MAPZ.length - 1 : mapZoom === 0); });
+      return;
+    }
     if (el.matches('[data-tab="more"]')) return openMore();
     if (el.dataset.toggle) { if (el.dataset.toggle === 'theme') toggleTheme(); else toggleMotion(); el.setAttribute('aria-checked', el.dataset.toggle === 'theme' ? isDark() : !document.body.classList.contains('still')); return; }
     if (el.dataset.jump) { const tg = document.getElementById(el.dataset.jump); if (tg) { if (tg.tagName === 'DETAILS') tg.open = true; tg.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); $$('.toc button').forEach(b => b.classList.toggle('on', b === el)); } return; }
     if (el.dataset.person) { e.preventDefault(); return openPerson(el.dataset.person); }
     if (el.dataset.term) return openTerm(el.dataset.term);
     if (el.dataset.pcat) { pFilter.cat = el.dataset.pcat; $$('[data-pcat]').forEach(b => b.classList.toggle('on', b === el)); $('#plist').innerHTML = personsList(); return; }
-    if (el.dataset.tl) { tlTab = el.dataset.tl; app.innerHTML = timelinePage(); watchMotion(); return; }
+    if (el.dataset.tl) { tlTab = el.dataset.tl; app.dataset.dir = 'none'; app.innerHTML = timelinePage(); watchMotion(); observe(); tlFill(); reveal(); parallax(); return; }
     if (el.dataset.mtype) { mapType = el.dataset.mtype; $$('[data-mtype]').forEach(b => b.classList.toggle('on', b === el)); $('#mapbox').innerHTML = mapSvg(); return; }
     if (el.dataset.site) { mapSel = el.dataset.site; if (mapType !== 'all' && SITEMAP[mapSel][6] !== mapType) mapType = 'all'; $('#mapbox').innerHTML = mapSvg(); $('#mapcard').innerHTML = mapCard(); if (el.classList.contains('chip')) { centerMap(); $('#mapbox').scrollIntoView({ behavior: 'smooth', block: 'center' }); } return; }
     if (el.dataset.abc != null && el.matches('[data-abc]')) { gl = el.dataset.abc; $$('[data-abc]').forEach(b => b.classList.toggle('on', b === el)); $('#glist').innerHTML = glossList(); return; }
@@ -553,7 +638,7 @@
       if (p) p.style.width = (max > 0 ? Math.min(100, y / max * 100) : 0) + '%';
       /* Телефонда төмен оқығанда жоғарғы жолақ жасырылады, жоғары сырғытқанда қайта шығады */
       if (isPhone() && !$('.modal')) { if (y > lastY + 8 && y > 160) document.body.classList.add('nav-hidden'); else if (y < lastY - 8 || y < 80) document.body.classList.remove('nav-hidden'); }
-      lastY = y; spyToc();
+      lastY = y; spyToc(); tlFill(); parallax();
     });
   }, { passive: true });
 
@@ -574,5 +659,5 @@
   [['deer', 70, 0], ['horse', 55, -20], ['camel', 90, -50], ['ibex', 64, -35]].forEach(([f, d, del]) => { bg.insertAdjacentHTML('beforeend', `<svg viewBox="0 -8 120 90" style="animation-duration:${d}s;animation-delay:${del}s">${window.ART[f]('walk')}</svg>`); });
   const dust = $('#dust'); for (let i = 0; i < 14; i++) dust.insertAdjacentHTML('beforeend', `<i style="left:${(i * 7.3 + 3) % 100}%;animation-duration:${14 + (i % 5) * 4}s;animation-delay:-${i * 2.1}s;transform:scale(${.5 + (i % 3) * .3})"></i>`);
 
-  paintTools(); route();
+  paintTools(); route(); intro();
 })();
